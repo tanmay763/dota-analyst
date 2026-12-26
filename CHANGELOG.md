@@ -7,6 +7,8 @@ things: tool names and arguments, skill behaviour, or the connector URL.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
 ### Changed
 
 - The `stratz-analysis` and `hero-grid-builder` skills now come from the MCP server instead
@@ -130,7 +132,8 @@ These were caught while testing before the release:
   hosts require `appInfo`, and the tool lacked the flat `ui/resourceUri` key that some
   hosts read.
 
-[Unreleased]: https://github.com/tanmay763/dota-analyst/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/tanmay763/dota-analyst/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/tanmay763/dota-analyst/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/tanmay763/dota-analyst/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/tanmay763/dota-analyst/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/tanmay763/dota-analyst/compare/v0.1.1...v0.1.2
