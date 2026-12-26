@@ -75,8 +75,10 @@ the cookbook something, `make deploy` delivers it to every plugin user.
 starting, and `make test` catches that first. Claude asks users to approve a changed skill
 again, and chats can take hours to pick the change up.
 
-**Plugin changes ship with a push.** The README and `.mcp.json` reach users from the repo's
-default branch.
+**Plugin changes ship with a new version.** The README and `.mcp.json` reach new installs
+from the repo's default branch. Claude Code pins an installed plugin to the `version` in
+`plugin.json`, so existing installs get a change only once that number is raised
+("Releasing").
 
 ## Releasing
 
