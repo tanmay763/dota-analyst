@@ -6,7 +6,8 @@
 
 It signs in as Claude Code does, through Claude Code's real Client ID Metadata Document
 and a loopback redirect, pastes the maintainer's STRATZ_TOKEN (from .env, never printed),
-then calls every tool over MCP against live Stratz and downloads the hero grid it built.
+then loads every skill, calls every tool over MCP against live Stratz and downloads the
+hero grid it built.
 It also probes the refusals: a wrong Stratz token, a reused code and a missing token.
 Prints PASS/FAIL per check and exits 1 on any failure. The project's verify skill
 (.claude/skills/verify/SKILL.md) uses it.
@@ -28,6 +29,7 @@ import httpx2
 from dotenv import load_dotenv
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
+from mcp.extensions.skills.client import SkillsClientExtension
 
 ROOT = Path(__file__).resolve().parents[1]
 CLIENT_ID = "https://claude.ai/oauth/claude-code-client-metadata"
@@ -160,7 +162,8 @@ async def tools(base: str, access: str, cookbook_section: str | None) -> None:
         base_url=base, headers={"Authorization": f"Bearer {access}"}, timeout=120
     )
     async with Client(
-        streamable_http_client(f"{base}/mcp", http_client=http)
+        streamable_http_client(f"{base}/mcp", http_client=http),
+        extensions=[SkillsClientExtension()],
     ) as client:
         names = sorted(t.name for t in (await client.list_tools()).tools)
         expected = sorted(
@@ -175,6 +178,26 @@ async def tools(base: str, access: str, cookbook_section: str | None) -> None:
             ]
         )
         check("tools listed", names == expected, ", ".join(names))
+        skills = client.extension(SkillsClientExtension)
+        entries = (await skills.list_skills()).skills
+        listed = sorted(s.name for s in entries)
+        check(
+            "skills listed",
+            listed == ["hero-grid-builder", "stratz-analysis"],
+            ", ".join(listed),
+        )
+        files = []
+        for entry in entries:
+            skill = (await skills.get_skill(entry.uri)).skill
+            # read_file raises if a file's size or digest doesn't match the entry.
+            files += [
+                (await skills.read_file(skill, f.uri)).uri for f in skill.resources
+            ]
+        check(
+            "skill files match their digests",
+            "skill://hero-grid-builder/scripts/merge_grid.py" in files,
+            f"{len(files)} files",
+        )
         sections = (await client.call_tool("stratz_cookbook", {})).structured_content[
             "sections"
         ]

@@ -1,4 +1,4 @@
-"""The dota-analyst MCP server (ADR 0001): tools, the hero grid apps, sign-in and downloads.
+"""The dota-analyst MCP server (ADR 0001): tools, skills, the hero grid apps, sign-in, downloads.
 
 Configuration comes from the environment:
 
@@ -23,6 +23,7 @@ from urllib.parse import urlparse
 
 import anyio.to_thread
 from cryptography.fernet import Fernet
+from mcp.extensions.skills.server import Skills
 from mcp.server.apps import Apps, ResourceCsp
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.routes import cors_middleware
@@ -55,6 +56,7 @@ from dota_analyst_mcp.store import GcsStore, LocalStore, Store
 logger = logging.getLogger(__name__)
 
 UI = Path(__file__).parent / "ui"
+SKILLS = Path(__file__).parent / "skills"  # served to clients (ADR 0013)
 HEROES_TTL = 24 * 3600
 TOKEN_CHECK_QUERY = "{ constants { gameVersions { id } } }"
 
@@ -221,7 +223,7 @@ def create_server(settings: Settings) -> tuple[MCPServer, StratzOAuthProvider, "
             resource_server_url=f"{settings.public_url}/mcp",
             validate_token_resource=True,
         ),
-        extensions=[apps],
+        extensions=[apps, Skills(SKILLS)],
     )
 
     @mcp.tool(

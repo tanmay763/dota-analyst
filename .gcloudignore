@@ -22,4 +22,5 @@ Makefile
 local.mk
 local.mk.example
 CHANGELOG.md
-scripts/
+# Anchored: the skills under src/ have scripts/ folders the server must serve.
+/scripts/

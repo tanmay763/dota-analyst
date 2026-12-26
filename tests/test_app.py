@@ -5,12 +5,14 @@ token from a real (stubbed-Stratz) sign-in, so auth, tool schemas and results ar
 """
 
 import contextlib
+import re
 
 import httpx2
 import pytest
 from conftest import PUBLIC_URL
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
+from mcp.extensions.skills.client import SkillsClientExtension
 
 from dota_analyst_mcp.app import create_app
 
@@ -61,7 +63,10 @@ def connect(settings, tokens):
         )
         # The ASGI transport doesn't run lifespans; the SDK's session manager needs one.
         transport = streamable_http_client(f"{PUBLIC_URL}/mcp", http_client=http)
-        async with app.router.lifespan_context(app), Client(transport) as client:
+        async with (
+            app.router.lifespan_context(app),
+            Client(transport, extensions=[SkillsClientExtension()]) as client,
+        ):
             yield client
 
     return open_client
@@ -80,6 +85,34 @@ async def test_tools_are_listed_in_a_fixed_order_with_instructions(connect):
         )
         fetch = next(t for t in listed.tools if t.name == "stratz_fetch")
         assert fetch.annotations.read_only_hint is True
+
+
+@pytest.mark.anyio
+async def test_a_signed_in_client_can_load_every_skill_and_its_files(connect):
+    async with connect() as client:
+        skills = client.extension(SkillsClientExtension)
+        entries = {s.name: s for s in (await skills.list_skills()).skills}
+        assert sorted(entries) == ["hero-grid-builder", "stratz-analysis"]
+        for entry in entries.values():
+            loaded = (await skills.get_skill(entry.uri)).skill
+            assert loaded.resources == entry.resources
+            for file in loaded.resources:
+                # read_file refuses bytes that don't match the entry's size and digest.
+                assert await skills.read_file(loaded, file.uri)
+        assert [f.uri for f in entries["hero-grid-builder"].resources] == [
+            "skill://hero-grid-builder/SKILL.md",
+            "skill://hero-grid-builder/scripts/merge_grid.py",
+        ]
+
+
+@pytest.mark.anyio
+async def test_skills_only_name_tools_the_server_has(connect):
+    async with connect() as client:
+        skills = client.extension(SkillsClientExtension)
+        for entry in (await skills.list_skills()).skills:
+            text = (await skills.read_file(entry, entry.uri)).text
+            named = set(re.findall(r"`((?:stratz|build|review)_\w+)`", text))
+            assert named and named <= set(TOOLS), entry.name
 
 
 @pytest.mark.anyio

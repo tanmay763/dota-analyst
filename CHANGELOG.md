@@ -7,6 +7,13 @@ things: tool names and arguments, skill behaviour, or the connector URL.
 
 ## [Unreleased]
 
+### Changed
+
+- The `stratz-analysis` and `hero-grid-builder` skills now come from the MCP server instead
+  of the plugin (ADR 0013), so anyone who connects to the server gets them, with or without
+  the plugin. Claude may ask before it loads one. In chat they need a paid plan, and in
+  Claude Code version 2.1.331 or later; elsewhere the tools work without them.
+
 ## [0.2.1] - 2026-10-08
 
 ### Changed
