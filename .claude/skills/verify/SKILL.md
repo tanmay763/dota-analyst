@@ -2,7 +2,7 @@
 name: verify
 description: >-
   How to verify a change in the dota-analyst repo at its real surface: the MCP
-  server over HTTP (local or deployed), the plugin's skills and preview in
+  server and its skills over HTTP (local or deployed), the plugin and preview in
   Claude, the analyses, and the release script. Use with /verify, or when
   asked to check that a change works.
 ---
@@ -21,6 +21,7 @@ drives all of it and prints PASS/FAIL per check, exiting 1 on any failure:
   code;
 - **the sign-in:** OAuth metadata, then a sign-in through Claude Code's real CIMD
   (Client ID Metadata Document) with a loopback redirect;
+- **the skills:** both listed, and every file read and checked against its digest;
 - **the tools:** all of them, against live Stratz, including a refused mutation;
 - **the grid:** building it and downloading `hero_grid_config.json`.
 
@@ -56,11 +57,13 @@ uv run scripts/e2e_check.py https://dota-analyst-mcp-rpuldjax7a-el.a.run.app
 - The script calls live Stratz, and the numbers depend on the data. Stratz's hero stats
   can lag by days.
 
-## The plugin (`plugin/`: skills, README, `.mcp.json`)
+## In Claude: the skills (`src/dota_analyst_mcp/skills/`) and the plugin (`plugin/`)
 
 The surface is Claude itself, and only the maintainer's Claude account can install
 the plugin there. Ask the user to update the marketplace, or reinstall it, and run
-the prompts that exercise the change. Two examples:
+the prompts that exercise the change. The skills come from the server (ADR 0013), so a
+skill change needs `make deploy` first. In Claude Code, `/mcp` shows **View skills** on the
+server's page. Two example prompts:
 
 - an analysis question: it shouldn't build a grid unasked;
 - "make that a tier list grid": the preview should render, and the download link

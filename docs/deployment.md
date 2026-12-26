@@ -6,7 +6,7 @@ and it points at the server through `plugin/.mcp.json`.
 
 | | MCP server |
 |---|---|
-| **What** | `dota_analyst_mcp.app`: Stratz tools, sign-in with a user's own Stratz token, the hero grid app and download links |
+| **What** | `dota_analyst_mcp.app`: Stratz tools, the skills (ADR 0013), sign-in with a user's own Stratz token, the hero grid app and download links |
 | **Host** | Cloud Run service `dota-analyst-mcp`, `asia-south1`, in the GCP project named in `local.mk` |
 | **URL** | `https://dota-analyst-mcp-rpuldjax7a-el.a.run.app` (MCP endpoint `/mcp`), Cloud Run's hash-form URL, which doesn't reveal the project |
 | **Scaling** | min 0, max 1 instance, 1 GiB, request-based billing, `--cpu-boost`. An instance starts in about 3.6 s |
@@ -70,8 +70,13 @@ never leave the machine.
 `.claude/skills/stratz-analysis/references/` (ADR 0009), so after the maintainer teaches
 the cookbook something, `make deploy` delivers it to every plugin user.
 
-**Plugin changes ship with a push.** Skills, README and `.mcp.json` reach users from the
-repo's default branch.
+**Skill changes ship with a deploy.** The server serves `src/dota_analyst_mcp/skills/`
+(ADR 0013) and reads it once, at startup. An invalid `SKILL.md` stops the server from
+starting, and `make test` catches that first. Claude asks users to approve a changed skill
+again, and chats can take hours to pick the change up.
+
+**Plugin changes ship with a push.** The README and `.mcp.json` reach users from the repo's
+default branch.
 
 ## Releasing
 
@@ -127,8 +132,9 @@ make deploy
   `authorization_response_iss_parameter_supported` both `true`.
 - A `POST <URL>/mcp` without a token answers `401` with a `resource_metadata` pointer.
 - End to end: `uv run scripts/e2e_check.py <URL>` signs in as Claude Code (real CIMD,
-  loopback redirect) with the maintainer's `STRATZ_TOKEN`. It calls every tool against
-  live Stratz, downloads the grid, probes the refusals, and exits 1 on any failure.
+  loopback redirect) with the maintainer's `STRATZ_TOKEN`. It loads every
+  skill, calls every tool against live Stratz, downloads the grid, probes the refusals, and
+  exits 1 on any failure.
   `.claude/skills/verify/SKILL.md` has the whole verification recipe. For the plugin's own
   behaviour, connect it in Claude, ask a question, then ask for a hero grid.
 

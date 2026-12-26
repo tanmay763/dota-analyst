@@ -83,14 +83,13 @@ layouts that didn't change. The preview and the link update together.
 ## Merging with the user's current grid
 
 If the user uploads their current `hero_grid_config.json` and code execution is
-available, download the new grid from the link and run:
+available, merge the two with this skill's script, `scripts/merge_grid.py`. If the script
+isn't already on disk next to this file, read it from the connector and save an exact copy
+first. Download the new grid from the link, then run:
 
 ```sh
-python3 ${CLAUDE_SKILL_DIR}/scripts/merge_grid.py current.json new.json merged.json
+python3 scripts/merge_grid.py current.json new.json merged.json
 ```
-
-(In chat, the skill's folder is copied into the sandbox, so the script is at
-`scripts/merge_grid.py` next to this file.)
 
 Layouts in the new grid replace current ones **with the same name**; all other current
 layouts are kept, and new ones are added after them. Give the user `merged.json` to

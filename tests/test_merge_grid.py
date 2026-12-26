@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 
 SCRIPT = (
-    Path(__file__).parents[1] / "plugin/skills/hero-grid-builder/scripts/merge_grid.py"
+    Path(__file__).parents[1]
+    / "src/dota_analyst_mcp/skills/hero-grid-builder/scripts/merge_grid.py"
 )
 spec = importlib.util.spec_from_file_location("merge_grid", SCRIPT)
 merge_grid = importlib.util.module_from_spec(spec)

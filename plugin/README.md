@@ -18,6 +18,10 @@ by rank, position and patch, matchups, items, lanes, a player's matches, pro lea
    `hero_grid_config.json`, and explains where the Dota client reads it from. It can
    merge the new grid with your current one so you keep your own layouts.
 
+The connector also gives Claude two skills, for analysing Stratz data and for building hero
+grids. Claude may ask before it loads one. Skills from a connector need a paid Claude plan
+in chat, or Claude Code 2.1.331 or later; without them the tools still work.
+
 ## Data
 
 Your Stratz queries run on your own Stratz token, on the plugin's server. The token is

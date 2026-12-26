@@ -1,7 +1,8 @@
 # dota-analyst
 
 Dota 2 analysis from the Stratz GraphQL API for Claude: a plugin (`plugin/`), the MCP
-server it connects to (`src/dota_analyst_mcp/`), and the maintainer's local skill
+server it connects to (`src/dota_analyst_mcp/`), which also serves the user-facing skills
+(`src/dota_analyst_mcp/skills/`), and the maintainer's local skill
 (`.claude/skills/stratz-analysis/`), whose references the server serves.
 
 - `CONTEXT.md` is the glossary: use its terms in code, issues and commits.
